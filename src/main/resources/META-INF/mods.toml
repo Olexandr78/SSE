@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[37,)"
+license="MIT"
+
+[[mods]]
+modId="sashasurvival"
+version="0.1.0"
+displayName="Sasha's Survival Expansion"
+authors="Olexandr78"
+description='''A survival expansion with cooking, alchemy and tools.'''
+
+[[dependencies.sashasurvival]]
+modId="forge"
+mandatory=true
+versionRange="[37.1.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.sashasurvival]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.17.1,1.18)"
+ordering="NONE"
+side="BOTH"
