@@ -1,0 +1,5 @@
+{
+  "type":"minecraft:crafting_shapeless",
+  "ingredients":[{"tag":"minecraft:leaves"}],
+  "result":{"item":"sashasurvival:magic_token","count":1}
+}
