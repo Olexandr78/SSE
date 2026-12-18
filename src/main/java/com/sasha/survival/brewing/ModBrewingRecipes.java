@@ -3,10 +3,12 @@ package com.sasha.survival.brewing;
 import com.sasha.survival.registry.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.common.crafting.NBTIngredient;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /**
@@ -31,9 +33,13 @@ public final class ModBrewingRecipes {
         });
     }
 
-    private static void add(net.minecraft.world.item.Item addition, net.minecraft.world.item.alchemy.Potion resultPotion) {
+    private static void add(net.minecraft.world.item.Item addition, Potion resultPotion) {
         ItemStack waterBottle = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
         ItemStack result = PotionUtils.setPotion(new ItemStack(Items.POTION), resultPotion);
-        BrewingRecipeRegistry.addRecipe(Ingredient.of(waterBottle), Ingredient.of(addition), result);
+
+        // Ingredient.of(ItemStack) ignores NBT in vanilla. Potion type is stored in NBT,
+        // so use Forge's NBT-aware ingredient to match only an actual water potion.
+        Ingredient waterBottleIngredient = new NBTIngredient(waterBottle) {};
+        BrewingRecipeRegistry.addRecipe(waterBottleIngredient, Ingredient.of(addition), result);
     }
 }
