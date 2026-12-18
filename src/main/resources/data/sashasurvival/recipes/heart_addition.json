@@ -1,0 +1,5 @@
+{
+  "type":"minecraft:crafting_shaped","pattern":["HTH","TET","HTH"],
+  "key":{"H":{"item":"sashasurvival:mob_heart"},"T":{"item":"sashasurvival:magic_token"},"E":{"item":"sashasurvival:empty_base"}},
+  "result":{"item":"sashasurvival:heart_addition","count":1}
+}
