@@ -43,3 +43,5 @@ jobs:
           prerelease: false
 
 # Volga renderer, drivetrain and controls are built together in CI.
+
+# Rebuild after the detailed Volga model and wheel animation update.
