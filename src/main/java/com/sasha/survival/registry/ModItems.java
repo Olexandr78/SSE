@@ -1,14 +1,16 @@
 package com.sasha.survival.registry;
+
 import com.sasha.survival.SashaMod;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.fmllegacy.RegistryObject;
+
 public final class ModItems {
  public static final DeferredRegister<Item> ITEMS=DeferredRegister.create(ForgeRegistries.ITEMS,SashaMod.MOD_ID);
- private static Item.Properties basic(){return new Item.Properties().tab(net.minecraft.world.item.CreativeModeTab.TAB_MISC);}
- private static Item.Properties food(int n,float s){return new Item.Properties().tab(net.minecraft.world.item.CreativeModeTab.TAB_FOOD).food(new FoodProperties.Builder().nutrition(n).saturationMod(s).build());}
+ private static Item.Properties basic(){return new Item.Properties().tab(ModCreativeTabs.SSE);}
+ private static Item.Properties food(int n,float s){return new Item.Properties().tab(ModCreativeTabs.SSE).food(new FoodProperties.Builder().nutrition(n).saturationMod(s).build());}
  public static final RegistryObject<Item> SALT=ITEMS.register("salt",()->new Item(basic()));
  public static final RegistryObject<Item> RICE=ITEMS.register("rice",()->new Item(food(2,.2F)));
  public static final RegistryObject<Item> CUCUMBER=ITEMS.register("cucumber",()->new Item(food(2,.3F)));
