@@ -21,6 +21,10 @@ import net.minecraftforge.fmllegacy.network.NetworkHooks;
 public class VolgaEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_GEAR =
         SynchedEntityData.defineId(VolgaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DATA_STEERING =
+        SynchedEntityData.defineId(VolgaEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_SPEED =
+        SynchedEntityData.defineId(VolgaEntity.class, EntityDataSerializers.FLOAT);
 
     private double forwardSpeed;
     private float steering;
@@ -42,6 +46,8 @@ public class VolgaEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(DATA_GEAR, 1);
+        entityData.define(DATA_STEERING, 0.0F);
+        entityData.define(DATA_SPEED, 0.0F);
     }
 
     @Override
@@ -65,6 +71,7 @@ public class VolgaEntity extends Entity {
         this.throttle = finiteClamp(throttle, 0.0F, 1.0F);
         this.brake = finiteClamp(brake, 0.0F, 1.0F);
         this.steering = finiteClamp(steering, -1.0F, 1.0F);
+        this.entityData.set(DATA_STEERING, this.steering);
         this.clutch = finiteClamp(clutch, 0.0F, 1.0F);
         this.lastControlTick = tickCount;
 
@@ -160,6 +167,7 @@ public class VolgaEntity extends Entity {
         double drag = onGround ? 0.985D : 0.995D;
         setDeltaMovement(getDeltaMovement().x * drag, getDeltaMovement().y, getDeltaMovement().z * drag);
         if (Math.abs(forwardSpeed) < 0.001D) forwardSpeed = 0.0D;
+        entityData.set(DATA_SPEED, (float)forwardSpeed);
     }
 
     /**
@@ -199,5 +207,15 @@ public class VolgaEntity extends Entity {
 
     public double getSpeedBlocksPerTick() {
         return Math.abs(forwardSpeed);
+    }
+
+    /** Signed server-synchronised speed for client-side wheel animation. */
+    public float getRenderSpeed() {
+        return entityData.get(DATA_SPEED);
+    }
+
+    /** Server-synchronised steering angle for the front wheels. */
+    public float getRenderSteering() {
+        return entityData.get(DATA_STEERING);
     }
 }
