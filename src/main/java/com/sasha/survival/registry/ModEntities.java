@@ -3,7 +3,7 @@ package com.sasha.survival.registry;
 import com.sasha.survival.SashaMod;
 import com.sasha.survival.entity.VolgaEntity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.entity.MobCategory;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.fmllegacy.RegistryObject;
