@@ -6,6 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraftforge.event.TickEvent;
@@ -45,6 +46,6 @@ public final class ModEvents {
 
         // Vanilla TNT uses power 4.0; power 12.0 is three times that strength.
         player.level.explode(player, player.getX(), player.getY(), player.getZ(),
-            12.0F, Level.ExplosionInteraction.BLOCK);
+            12.0F, false, Explosion.BlockInteraction.DESTROY);
     }
 }
