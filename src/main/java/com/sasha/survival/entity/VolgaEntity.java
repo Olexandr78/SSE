@@ -108,6 +108,8 @@ public class VolgaEntity extends Entity {
             steering = 0.0F;
             clutch = 1.0F;
         }
+        // Keep front-wheel steering animated on clients even after input times out.
+        entityData.set(DATA_STEERING, steering);
 
         if (!hasDriver) {
             forwardSpeed *= 0.94D;
