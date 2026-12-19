@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:iron_helmet" },
+    { "item": "minecraft:tnt" },
+    { "item": "minecraft:elytra" }
+  ],
+  "result": {
+    "item": "sashasurvival:destruction_helmet",
+    "count": 1
+  }
+}
