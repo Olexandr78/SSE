@@ -5,6 +5,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 concurrency:
   group: sse-forge-build
   cancel-in-progress: true
@@ -28,3 +30,14 @@ jobs:
           name: SashaSurvivalExpansion-1.17.1
           path: build/libs/*.jar
           if-no-files-found: error
+      - name: Publish latest mod JAR
+        if: success() && github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest SSE build
+          body: Automatically updated build of Sasha's Survival Expansion for Minecraft 1.17.1.
+          files: build/libs/*.jar
+          fail_on_unmatched_files: true
+          make_latest: true
+          prerelease: false
