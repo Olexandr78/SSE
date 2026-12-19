@@ -11,9 +11,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fmlclient.registry.ClientRegistry;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraft.client.util.InputConstants;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.FloatBuffer;
@@ -47,16 +45,13 @@ public final class VolgaControls {
 
     private VolgaControls() {}
 
-    @SubscribeEvent
-    public static void clientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            ClientRegistry.registerKeyBinding(CLUTCH);
-            ClientRegistry.registerKeyBinding(GEAR_1);
-            ClientRegistry.registerKeyBinding(GEAR_2);
-            ClientRegistry.registerKeyBinding(GEAR_3);
-            ClientRegistry.registerKeyBinding(GEAR_4);
-            ClientRegistry.registerKeyBinding(GEAR_R);
-        });
+    public static void registerKeyBindings() {
+        net.minecraftforge.fmlclient.registry.ClientRegistry.registerKeyBinding(CLUTCH);
+        net.minecraftforge.fmlclient.registry.ClientRegistry.registerKeyBinding(GEAR_1);
+        net.minecraftforge.fmlclient.registry.ClientRegistry.registerKeyBinding(GEAR_2);
+        net.minecraftforge.fmlclient.registry.ClientRegistry.registerKeyBinding(GEAR_3);
+        net.minecraftforge.fmlclient.registry.ClientRegistry.registerKeyBinding(GEAR_4);
+        net.minecraftforge.fmlclient.registry.ClientRegistry.registerKeyBinding(GEAR_R);
     }
 
     @SubscribeEvent
