@@ -1,6 +1,7 @@
 package com.sasha.survival.registry;
 
 import com.sasha.survival.SashaMod;
+import com.sasha.survival.item.VolgaKeyItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
@@ -66,6 +67,7 @@ public final class ModItems {
  public static final RegistryObject<Item> WATER_BREATHING_ADDITION=ITEMS.register("water_breathing_addition",()->new Item(basic()));
  public static final RegistryObject<Item> INVISIBILITY_ADDITION=ITEMS.register("invisibility_addition",()->new Item(basic()));
  public static final RegistryObject<Item> REGENERATION_ADDITION=ITEMS.register("regeneration_addition",()->new Item(basic()));
+ public static final RegistryObject<Item> VOLGA_KEY=ITEMS.register("volga_key",()->new VolgaKeyItem(basic()));
  public static final RegistryObject<Item> DESTRUCTION_HELMET=ITEMS.register("destruction_helmet",()->new ArmorItem(ModArmorMaterials.DESTRUCTION,EquipmentSlot.HEAD,basic()));
  private ModItems(){}
 }
