@@ -53,5 +53,12 @@
   "item.sashasurvival.invisibility_addition": "Invisibility addition",
   "item.sashasurvival.regeneration_addition": "Regeneration addition",
   "item.sashasurvival.destruction_helmet": "Helmet of Destruction",
-  "item.sashasurvival.volga_key": "GAZ-24-10 Volga Key"
+  "item.sashasurvival.volga_key": "GAZ-24-10 Volga Key",
+  "key.categories.sashasurvival.volga": "SSE Volga",
+  "key.sashasurvival.volga_clutch": "Volga: clutch",
+  "key.sashasurvival.volga_gear1": "Volga: 1st gear",
+  "key.sashasurvival.volga_gear2": "Volga: 2nd gear",
+  "key.sashasurvival.volga_gear3": "Volga: 3rd gear",
+  "key.sashasurvival.volga_gear4": "Volga: 4th gear",
+  "key.sashasurvival.volga_reverse": "Volga: reverse"
 }
