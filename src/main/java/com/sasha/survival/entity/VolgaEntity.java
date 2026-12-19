@@ -187,6 +187,16 @@ public class VolgaEntity extends Entity {
             getX() + halfX, getY() + getBbHeight(), getZ() + halfZ);
     }
 
+    /**
+     * This is a plain Entity rather than a Boat/Mob, so explicitly expose the
+     * seated player as the driver. Without this override the server treated
+     * the car as driverless and discarded all incoming keyboard/wheel input.
+     */
+    @Override
+    public Entity getControllingPassenger() {
+        return getPassengers().isEmpty() ? null : getPassengers().get(0);
+    }
+
     @Override
     protected boolean canAddPassenger(Entity passenger) {
         return getPassengers().isEmpty() && passenger instanceof Player;
