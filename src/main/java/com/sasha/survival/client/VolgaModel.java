@@ -81,6 +81,18 @@ public class VolgaModel extends EntityModel<VolgaEntity> {
         // No limb animation: this is a rigid car body.
     }
 
+    @Override
+    public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose,
+                               com.mojang.blaze3d.vertex.VertexConsumer consumer,
+                               int light, int overlay, float red, float green, float blue, float alpha) {
+        body.render(pose, consumer, light, overlay, red, green, blue, alpha);
+        cabin.render(pose, consumer, light, overlay, red, green, blue, alpha);
+        glass.render(pose, consumer, light, overlay, red, green, blue, alpha);
+        wheels.render(pose, consumer, light, overlay, red, green, blue, alpha);
+        bumpers.render(pose, consumer, light, overlay, red, green, blue, alpha);
+        details.render(pose, consumer, light, overlay, red, green, blue, alpha);
+    }
+
     public void renderBody(com.mojang.blaze3d.vertex.PoseStack pose,
                            net.minecraft.client.renderer.MultiBufferSource buffers,
                            int light, int overlay) {
