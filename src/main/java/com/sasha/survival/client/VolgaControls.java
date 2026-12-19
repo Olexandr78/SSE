@@ -17,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 
+/** Keyboard + DirectInput/GLFW wheel support for the GAZ-24-10. */
 @Mod.EventBusSubscriber(modid = SashaMod.MOD_ID, value = Dist.CLIENT)
 public final class VolgaControls {
     private static final String CATEGORY = "key.categories.sashasurvival.volga";
@@ -34,6 +35,7 @@ public final class VolgaControls {
         "key.sashasurvival.volga_reverse", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
     private static int selectedGear = 1;
+    private static boolean wasDriving;
     private static boolean configLoaded;
     private static int steeringAxis = 0;
     private static String pedalMode = "combined";
@@ -43,6 +45,9 @@ public final class VolgaControls {
     private static int clutchButton = 4;
     private static int gearDownButton = 6;
     private static int gearUpButton = 7;
+    private static int joystickId = -1;
+    private static boolean invertSteering;
+    private static boolean invertCombinedPedals;
     private static boolean invertThrottle;
     private static boolean invertBrake;
     private static boolean invertClutch;
@@ -66,12 +71,17 @@ public final class VolgaControls {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player == null || minecraft.screen != null || !(player.getVehicle() instanceof VolgaEntity)) {
+            wasDriving = false;
             previousGearUp = false;
             previousGearDown = false;
             return;
         }
 
+        VolgaEntity car = (VolgaEntity) player.getVehicle();
+        if (!wasDriving) selectedGear = car.getGear();
+        wasDriving = true;
         loadConfig();
+
         int joystick = findJoystick();
         FloatBuffer axes = joystick >= 0 ? GLFW.glfwGetJoystickAxes(joystick) : null;
         ByteBuffer buttons = joystick >= 0 ? GLFW.glfwGetJoystickButtons(joystick) : null;
@@ -80,14 +90,15 @@ public final class VolgaControls {
             - (minecraft.options.keyLeft.isDown() ? 1.0F : 0.0F);
         float steering = axes != null && steeringAxis >= 0
             ? readAxis(axes, steeringAxis, keyboardSteering) : keyboardSteering;
+        if (invertSteering) steering = -steering;
 
         float throttle;
         float brake;
         if (axes != null && pedalMode.equalsIgnoreCase("combined") && pedalAxis >= 0
                 && axes.limit() > pedalAxis) {
-            // EGW102 DirectInput mode reports both pedals on one Y axis:
-            // gas moves the axis one way, brake moves it the opposite way.
+            // On the EGW102 DirectInput profile the two pedals share one axis.
             float combined = axes.get(pedalAxis);
+            if (invertCombinedPedals) combined = -combined;
             throttle = Math.max(0.0F, -combined);
             brake = Math.max(0.0F, combined);
         } else if (axes != null && pedalMode.equalsIgnoreCase("split")) {
@@ -102,24 +113,32 @@ public final class VolgaControls {
             brake = minecraft.options.keyDown.isDown() ? 1.0F : 0.0F;
         }
 
-        boolean wheelClutch = isButtonDown(buttons, clutchButton);
-        float clutch = clutchButton >= 0 && buttons != null
-            ? (wheelClutch ? 1.0F : 0.0F)
+        boolean hasWheelClutch = buttons != null && clutchButton >= 0 && buttons.limit() > clutchButton;
+        float clutch = hasWheelClutch
+            ? (isButtonDown(buttons, clutchButton) ? 1.0F : 0.0F)
             : (CLUTCH.isDown() ? 1.0F : 0.0F);
+        if (invertClutch) clutch = 1.0F - clutch;
 
         boolean gearUp = isButtonDown(buttons, gearUpButton);
         boolean gearDown = isButtonDown(buttons, gearDownButton);
         if (clutch > 0.65F) {
-            if (rising(gearUp, previousGearUp)) selectedGear = selectedGear == -1 ? 1 : Math.min(4, selectedGear + 1);
-            if (rising(gearDown, previousGearDown)) selectedGear = selectedGear <= 1 ? -1 : selectedGear - 1;
+            if (rising(gearUp, previousGearUp)) {
+                selectedGear = selectedGear == -1 ? 1 : Math.min(4, selectedGear + 1);
+            }
+            if (rising(gearDown, previousGearDown)) {
+                selectedGear = selectedGear <= 1 ? -1 : selectedGear - 1;
+            }
             if (GEAR_1.consumeClick()) selectedGear = 1;
             if (GEAR_2.consumeClick()) selectedGear = 2;
             if (GEAR_3.consumeClick()) selectedGear = 3;
             if (GEAR_4.consumeClick()) selectedGear = 4;
             if (GEAR_R.consumeClick()) selectedGear = -1;
         } else {
-            GEAR_1.consumeClick(); GEAR_2.consumeClick(); GEAR_3.consumeClick();
-            GEAR_4.consumeClick(); GEAR_R.consumeClick();
+            GEAR_1.consumeClick();
+            GEAR_2.consumeClick();
+            GEAR_3.consumeClick();
+            GEAR_4.consumeClick();
+            GEAR_R.consumeClick();
         }
         previousGearUp = gearUp;
         previousGearDown = gearDown;
@@ -138,6 +157,7 @@ public final class VolgaControls {
     }
 
     private static int findJoystick() {
+        if (joystickId >= 0) return GLFW.glfwJoystickPresent(joystickId) ? joystickId : -1;
         for (int id = GLFW.GLFW_JOYSTICK_1; id <= GLFW.GLFW_JOYSTICK_LAST; id++) {
             if (GLFW.glfwJoystickPresent(id)) return id;
         }
@@ -178,12 +198,15 @@ public final class VolgaControls {
                 properties.setProperty("clutch_button", "4");
                 properties.setProperty("gear_down_button", "6");
                 properties.setProperty("gear_up_button", "7");
+                properties.setProperty("joystick_id", "-1");
+                properties.setProperty("invert_steering", "false");
+                properties.setProperty("invert_combined_pedals", "false");
                 properties.setProperty("invert_throttle", "false");
                 properties.setProperty("invert_brake", "false");
                 properties.setProperty("invert_clutch", "false");
                 java.nio.file.Files.createDirectories(path.getParent());
                 try (java.io.OutputStream output = java.nio.file.Files.newOutputStream(path)) {
-                    properties.store(output, "EGW102 DirectInput defaults. Button numbers are zero-based.");
+                    properties.store(output, "EGW102 DirectInput defaults. Button numbers are zero-based; -1 selects keyboard/auto.");
                 }
             }
             steeringAxis = Integer.parseInt(properties.getProperty("steering_axis", "0"));
@@ -194,6 +217,9 @@ public final class VolgaControls {
             clutchButton = Integer.parseInt(properties.getProperty("clutch_button", "4"));
             gearDownButton = Integer.parseInt(properties.getProperty("gear_down_button", "6"));
             gearUpButton = Integer.parseInt(properties.getProperty("gear_up_button", "7"));
+            joystickId = Integer.parseInt(properties.getProperty("joystick_id", "-1"));
+            invertSteering = Boolean.parseBoolean(properties.getProperty("invert_steering", "false"));
+            invertCombinedPedals = Boolean.parseBoolean(properties.getProperty("invert_combined_pedals", "false"));
             invertThrottle = Boolean.parseBoolean(properties.getProperty("invert_throttle", "false"));
             invertBrake = Boolean.parseBoolean(properties.getProperty("invert_brake", "false"));
             invertClutch = Boolean.parseBoolean(properties.getProperty("invert_clutch", "false"));
@@ -204,6 +230,7 @@ public final class VolgaControls {
             clutchButton = 4;
             gearDownButton = 6;
             gearUpButton = 7;
+            joystickId = -1;
         }
     }
 }
