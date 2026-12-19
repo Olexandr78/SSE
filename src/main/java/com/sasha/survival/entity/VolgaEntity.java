@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.fmllegacy.network.NetworkHooks;
 
 /**
@@ -159,6 +160,21 @@ public class VolgaEntity extends Entity {
         double drag = onGround ? 0.985D : 0.995D;
         setDeltaMovement(getDeltaMovement().x * drag, getDeltaMovement().y, getDeltaMovement().z * drag);
         if (Math.abs(forwardSpeed) < 0.001D) forwardSpeed = 0.0D;
+    }
+
+    /**
+     * The car is almost twice as long as it is wide. EntityDimensions only
+     * provides a square horizontal footprint, so use a yaw-aware AABB.
+     */
+    @Override
+    protected AABB makeBoundingBox() {
+        double halfWidth = 1.075D;
+        double halfLength = 1.95D;
+        double yaw = Math.toRadians(getYRot());
+        double halfX = Math.abs(Math.cos(yaw)) * halfWidth + Math.abs(Math.sin(yaw)) * halfLength;
+        double halfZ = Math.abs(Math.sin(yaw)) * halfWidth + Math.abs(Math.cos(yaw)) * halfLength;
+        return new AABB(getX() - halfX, getY(), getZ() - halfZ,
+            getX() + halfX, getY() + getBbHeight(), getZ() + halfZ);
     }
 
     @Override
