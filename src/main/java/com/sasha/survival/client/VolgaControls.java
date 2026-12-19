@@ -1,5 +1,6 @@
 package com.sasha.survival.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sasha.survival.SashaMod;
 import com.sasha.survival.entity.VolgaEntity;
 import com.sasha.survival.network.ModNetwork;
@@ -11,7 +12,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.FloatBuffer;
@@ -33,7 +33,6 @@ public final class VolgaControls {
         "key.sashasurvival.volga_reverse", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
     private static int selectedGear = 1;
-    private static int sendTimer;
     private static boolean configLoaded;
     private static int steeringAxis = 0;
     private static int throttleAxis = 1;
@@ -59,50 +58,39 @@ public final class VolgaControls {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || minecraft.screen != null || !(player.getVehicle() instanceof VolgaEntity)) {
-            sendTimer = 0;
-            return;
-        }
+        if (player == null || minecraft.screen != null || !(player.getVehicle() instanceof VolgaEntity)) return;
 
         loadConfig();
-        boolean clutchKey = CLUTCH.isDown();
-        if (clutchKey) {
+        int joystick = findJoystick();
+        FloatBuffer axes = joystick >= 0 ? GLFW.glfwGetJoystickAxes(joystick) : null;
+
+        float keyboardSteering = (minecraft.options.keyRight.isDown() ? 1.0F : 0.0F)
+            - (minecraft.options.keyLeft.isDown() ? 1.0F : 0.0F);
+        float steering = axes != null && steeringAxis >= 0
+            ? readAxis(axes, steeringAxis, keyboardSteering) : keyboardSteering;
+        float throttle = axes != null && throttleAxis >= 0
+            ? pedal(axes, throttleAxis, invertThrottle)
+            : (minecraft.options.keyUp.isDown() ? 1.0F : 0.0F);
+        float brake = axes != null && brakeAxis >= 0
+            ? pedal(axes, brakeAxis, invertBrake)
+            : (minecraft.options.keyDown.isDown() ? 1.0F : 0.0F);
+        float clutch = axes != null && clutchAxis >= 0 && axes.limit() > clutchAxis
+            ? pedal(axes, clutchAxis, invertClutch) : (CLUTCH.isDown() ? 1.0F : 0.0F);
+
+        // Gear changes are accepted only while the clutch pedal is fully pressed.
+        if (clutch > 0.65F) {
             if (GEAR_1.consumeClick()) selectedGear = 1;
             if (GEAR_2.consumeClick()) selectedGear = 2;
             if (GEAR_3.consumeClick()) selectedGear = 3;
             if (GEAR_4.consumeClick()) selectedGear = 4;
             if (GEAR_R.consumeClick()) selectedGear = -1;
         } else {
-            // Drain clicks while the clutch is not pressed: gear changes require clutch input.
             GEAR_1.consumeClick(); GEAR_2.consumeClick(); GEAR_3.consumeClick();
             GEAR_4.consumeClick(); GEAR_R.consumeClick();
         }
 
-        float throttle;
-        float brake;
-        float steering;
-        float clutch;
-        int joystick = findJoystick();
-        if (joystick >= 0) {
-            FloatBuffer axes = GLFW.glfwGetJoystickAxes(joystick);
-            steering = readAxis(axes, steeringAxis, 0.0F);
-            throttle = pedal(axes, throttleAxis, invertThrottle);
-            brake = pedal(axes, brakeAxis, invertBrake);
-            clutch = clutchAxis >= 0 && axes != null && axes.limit() > clutchAxis
-                ? pedal(axes, clutchAxis, invertClutch) : (clutchKey ? 1.0F : 0.0F);
-        } else {
-            throttle = minecraft.options.keyUp.isDown() ? 1.0F : 0.0F;
-            brake = minecraft.options.keyDown.isDown() ? 1.0F : 0.0F;
-            steering = (minecraft.options.keyRight.isDown() ? 1.0F : 0.0F)
-                - (minecraft.options.keyLeft.isDown() ? 1.0F : 0.0F);
-            clutch = clutchKey ? 1.0F : 0.0F;
-        }
-
-        if (++sendTimer >= 1) {
-            sendTimer = 0;
-            ModNetwork.CHANNEL.sendToServer(
-                new VolgaControlPacket(throttle, brake, steering, clutch, selectedGear));
-        }
+        ModNetwork.CHANNEL.sendToServer(
+            new VolgaControlPacket(throttle, brake, steering, clutch, selectedGear));
     }
 
     private static int findJoystick() {
@@ -147,7 +135,7 @@ public final class VolgaControls {
                 properties.setProperty("invert_clutch", "false");
                 java.nio.file.Files.createDirectories(path.getParent());
                 try (java.io.OutputStream output = java.nio.file.Files.newOutputStream(path)) {
-                    properties.store(output, "SSE Volga wheel axes. Set an axis to -1 to use keyboard input.");
+                    properties.store(output, "SSE Volga controller axes. Use -1 for keyboard fallback.");
                 }
             }
             steeringAxis = Integer.parseInt(properties.getProperty("steering_axis", "0"));
@@ -158,7 +146,10 @@ public final class VolgaControls {
             invertBrake = Boolean.parseBoolean(properties.getProperty("invert_brake", "false"));
             invertClutch = Boolean.parseBoolean(properties.getProperty("invert_clutch", "false"));
         } catch (Exception ignored) {
-            steeringAxis = 0; throttleAxis = 1; brakeAxis = 2; clutchAxis = 3;
+            steeringAxis = 0;
+            throttleAxis = 1;
+            brakeAxis = 2;
+            clutchAxis = 3;
         }
     }
 }
