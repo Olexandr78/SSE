@@ -41,3 +41,5 @@ jobs:
           fail_on_unmatched_files: true
           make_latest: true
           prerelease: false
+
+# Volga renderer, drivetrain and controls are built together in CI.
