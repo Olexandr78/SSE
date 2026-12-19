@@ -86,21 +86,21 @@ public class VolgaModel extends EntityModel<VolgaEntity> {
                            int light, int overlay) {
         body.render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
             new net.minecraft.resources.ResourceLocation("minecraft", "textures/block/light_gray_concrete.png"))),
-            light, overlay);
+            light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         cabin.render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
             new net.minecraft.resources.ResourceLocation("minecraft", "textures/block/light_gray_concrete.png"))),
-            light, overlay);
+            light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         bumpers.render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
             new net.minecraft.resources.ResourceLocation("minecraft", "textures/block/gray_concrete.png"))),
-            light, overlay);
+            light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         details.render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
             new net.minecraft.resources.ResourceLocation("minecraft", "textures/block/white_concrete.png"))),
-            light, overlay);
+            light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         glass.render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(
             new net.minecraft.resources.ResourceLocation("minecraft", "textures/block/light_blue_stained_glass.png"))),
-            light, overlay);
+            light, overlay, 1.0F, 1.0F, 1.0F, 0.72F);
         wheels.render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
             new net.minecraft.resources.ResourceLocation("minecraft", "textures/block/black_concrete.png"))),
-            light, overlay);
+            light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
