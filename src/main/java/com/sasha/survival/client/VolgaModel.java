@@ -35,8 +35,10 @@ public class VolgaModel extends EntityModel<VolgaEntity> {
     private final ModelPart roof;
     private final ModelPart glass;
     private final ModelPart pillars;
-    private final ModelPart frontDetails;
-    private final ModelPart rearDetails;
+    private final ModelPart frontGrille;
+    private final ModelPart frontLights;
+    private final ModelPart rearLights;
+    private final ModelPart rearChrome;
     private final ModelPart sideDetails;
     private final ModelPart frontLeftTire;
     private final ModelPart frontRightTire;
@@ -56,8 +58,10 @@ public class VolgaModel extends EntityModel<VolgaEntity> {
         roof = root.getChild("roof");
         glass = root.getChild("glass");
         pillars = root.getChild("pillars");
-        frontDetails = root.getChild("front_details");
-        rearDetails = root.getChild("rear_details");
+        frontGrille = root.getChild("front_grille");
+        frontLights = root.getChild("front_lights");
+        rearLights = root.getChild("rear_lights");
+        rearChrome = root.getChild("rear_chrome");
         sideDetails = root.getChild("side_details");
         frontLeftTire = root.getChild("front_left_tire");
         frontRightTire = root.getChild("front_right_tire");
@@ -125,26 +129,29 @@ public class VolgaModel extends EntityModel<VolgaEntity> {
         addHub(root, "rear_left_hub", -15.0F, -5.0F, 20.0F);
         addHub(root, "rear_right_hub", 15.0F, -5.0F, 20.0F);
 
-        // Front: rectangular chrome grille, twin headlamps and indicators.
-        root.addOrReplaceChild("front_details", CubeListBuilder.create()
+        // Front: chrome grille and bumper, separate glass headlights and amber indicators.
+        root.addOrReplaceChild("front_grille", CubeListBuilder.create()
             .texOffs(0, 0).addBox(-5.0F, -10.0F, -32.0F, 10.0F, 5.0F, 1.0F)
             .addBox(-4.0F, -9.0F, -32.7F, 1.0F, 3.0F, 0.8F)
             .addBox(-2.0F, -9.0F, -32.7F, 1.0F, 3.0F, 0.8F)
             .addBox(1.0F, -9.0F, -32.7F, 1.0F, 3.0F, 0.8F)
-            .addBox(3.0F, -9.0F, -32.7F, 1.0F, 3.0F, 0.8F)
-            .addBox(-13.0F, -10.0F, -32.0F, 5.0F, 4.0F, 1.2F)
+            .addBox(3.0F, -9.0F, -32.7F, 1.0F, 3.0F, 0.8F),
+            PartPose.ZERO);
+        root.addOrReplaceChild("front_lights", CubeListBuilder.create()
+            .texOffs(0, 0).addBox(-13.0F, -10.0F, -32.0F, 5.0F, 4.0F, 1.2F)
             .addBox(8.0F, -10.0F, -32.0F, 5.0F, 4.0F, 1.2F)
             .addBox(-14.0F, -7.0F, -31.8F, 2.0F, 2.0F, 1.0F)
-            .addBox(12.0F, -7.0F, -31.8F, 2.0F, 2.0F, 1.0F)
-            // Front number plate.
-            .addBox(-4.5F, -4.0F, -32.0F, 9.0F, 2.0F, 0.7F),
+            .addBox(12.0F, -7.0F, -31.8F, 2.0F, 2.0F, 1.0F),
             PartPose.ZERO);
-        root.addOrReplaceChild("rear_details", CubeListBuilder.create()
+        root.addOrReplaceChild("rear_lights", CubeListBuilder.create()
             .texOffs(0, 0).addBox(-13.0F, -10.0F, 31.0F, 5.0F, 4.0F, 1.2F)
             .addBox(8.0F, -10.0F, 31.0F, 5.0F, 4.0F, 1.2F)
             .addBox(-14.0F, -7.0F, 31.2F, 2.0F, 2.0F, 1.0F)
-            .addBox(12.0F, -7.0F, 31.2F, 2.0F, 2.0F, 1.0F)
-            .addBox(-4.5F, -4.0F, 31.0F, 9.0F, 2.0F, 0.7F),
+            .addBox(12.0F, -7.0F, 31.2F, 2.0F, 2.0F, 1.0F),
+            PartPose.ZERO);
+        root.addOrReplaceChild("rear_chrome", CubeListBuilder.create()
+            .texOffs(0, 0).addBox(-4.5F, -4.0F, 31.0F, 9.0F, 2.0F, 0.7F)
+            .addBox(-4.5F, -4.0F, -32.0F, 9.0F, 2.0F, 0.7F),
             PartPose.ZERO);
         root.addOrReplaceChild("side_details", CubeListBuilder.create()
             // Chrome waistline, door handles and wing mirrors.
@@ -216,10 +223,13 @@ public class VolgaModel extends EntityModel<VolgaEntity> {
         draw(trunk, pose, buffers, light, overlay, BODY_TEX);
         draw(cabin, pose, buffers, light, overlay, BODY_TEX);
         draw(roof, pose, buffers, light, overlay, ROOF_TEX);
-        draw(glass, pose, buffers, light, overlay, GLASS_TEX);
+        glass.render(pose, buffers.getBuffer(RenderType.entityTranslucent(GLASS_TEX)),
+            light, overlay, 0.82F, 0.92F, 1.0F, 0.82F);
         draw(pillars, pose, buffers, light, overlay, CHROME_TEX);
-        draw(frontDetails, pose, buffers, light, overlay, HEADLIGHT_TEX);
-        draw(rearDetails, pose, buffers, light, overlay, TAILLIGHT_TEX);
+        draw(frontGrille, pose, buffers, light, overlay, CHROME_TEX);
+        draw(frontLights, pose, buffers, light, overlay, HEADLIGHT_TEX);
+        draw(rearLights, pose, buffers, light, overlay, TAILLIGHT_TEX);
+        draw(rearChrome, pose, buffers, light, overlay, CHROME_TEX);
         draw(sideDetails, pose, buffers, light, overlay, CHROME_TEX);
         draw(bumpers, pose, buffers, light, overlay, CHROME_TEX);
 
