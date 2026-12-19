@@ -53,5 +53,12 @@
   "item.sashasurvival.invisibility_addition": "Добавление невидимости",
   "item.sashasurvival.regeneration_addition": "Добавление регенерации",
   "item.sashasurvival.destruction_helmet": "Шлем разрушения",
-  "item.sashasurvival.volga_key": "Ключ от ГАЗ-24-10 «Волга»"
+  "item.sashasurvival.volga_key": "Ключ от ГАЗ-24-10 «Волга»",
+  "key.categories.sashasurvival.volga": "SSE — Волга",
+  "key.sashasurvival.volga_clutch": "Волга: сцепление",
+  "key.sashasurvival.volga_gear1": "Волга: 1-я передача",
+  "key.sashasurvival.volga_gear2": "Волга: 2-я передача",
+  "key.sashasurvival.volga_gear3": "Волга: 3-я передача",
+  "key.sashasurvival.volga_gear4": "Волга: 4-я передача",
+  "key.sashasurvival.volga_reverse": "Волга: задняя передача"
 }
